@@ -82,7 +82,7 @@ Names and acronyms stay as they are (FOIR, PJ64, N64, D-pad, C-Face, FF, L1 / R1
 
 ## Known gaps
 
-- Only the core's Controller Pak is offered; no Rumble Pak / Transfer Pak, no keyboard / mouse input for the game.
+- The paks offered are the core's Memory Pak and the Rumble Pak; no Transfer Pak, no keyboard / mouse input for the game.
 - Only OpenGL / GLES video plugins (no Vulkan render mode). Rice was checked on ROCKNIX and spruce; on ROCKNIX it logs "GL error while capturing the game frame" once (the menu still opens and draws).
 - Each N64 input has one source; there is no octagonal gate or sensitivity curve.
 - The core's and other plugins' options are not editable in the menu.

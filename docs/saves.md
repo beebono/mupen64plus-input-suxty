@@ -68,11 +68,11 @@ Details worth knowing:
 
 ## Video Options
 
-Settings > **Video Options** appears only when `mupen64plus-rdp-foir` is the video plugin. suxty finds it through a one-way interface foir exports (`FoirSuxtyGetInterface`, ABI 1; see foir's README, "suxty interface"),
+Settings > **Video Options** appears only when `mupen64plus-rdp-foir` is the video plugin. suxty finds it through a one-way interface foir exports (`FoirSuxtyGetInterface`, ABI 1; see foir's docs/options.md, "suxty interface"),
 so the options (label, kind, value, whether a change applies at once) come from foir's own table. Currently:
 
-- **Applies at once:** Widescreen, Smoothing, Interlace Hack, Frame Skip.
-- **Applies at the Next Launch** (under a heading): VSync, Worker Threads, NEON Kernels, Specialised Kernels, Fast Combiner, Relaxed Precision.
+- **Applies at once:** Widescreen, Smoothing, Interlace Hack, Frame Skip, Crop Overscan H / V, VI Anti-Aliasing, VI Divot, VI Dither Restore, VI Gamma.
+- **Applies at the Next Launch** (under a heading): VSync, Worker Threads, NEON Kernels, Specialised Kernels, Fast Combiner, Relaxed Precision, Fast Perspective, Texture LOD.
 - Storage follows **Apply To**: All Games writes `[foir]` in `suxty.cfg`, This Game in the game's file, with the `[Video-Foir]` key names (`Widescreen = true`, `FrameSkip = Auto`, `Threads = None`).
   At game start, before foir opens the ROM, suxty hands every stored value to foir, so next-launch options are applied then.
 - **Save as Video Default** (asks first) writes the values shown into `[Video-Foir]` of `mupen64plus.cfg` through foir. It is the only way suxty causes that file to be written; foir then uses the values without suxty too.

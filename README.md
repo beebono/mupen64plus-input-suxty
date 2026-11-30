@@ -77,7 +77,7 @@ On **spruce**, suxty also answers the Game Switcher and the "Emulator menu" butt
 Pre-alpha. Verified on x86_64 (headless, stock ui-console), on the **RG35XX SP** (spruce's patched mupen64plus, foir and Rice) and on the
 **RK3566 / ROCKNIX** handheld (stock mupen64plus 2.5.9, foir and Rice). Known limitations:
 
-- Only the core's Controller Pak is offered (no Rumble Pak, Transfer Pak, keyboard or mouse input for the game).
+- The paks offered are the core's Memory Pak and the Rumble Pak (no Transfer Pak; no keyboard or mouse input for the game).
 - Only OpenGL / GLES video plugins work (no Vulkan render mode).
 - Menu and hotkey combos are sampled once per presented frame.
 - The core's and the other plugins' options are not editable here; use your front-end for those.

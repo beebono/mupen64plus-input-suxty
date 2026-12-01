@@ -53,6 +53,8 @@ Environment variables, read once when the game starts:
 | `SUXTY_KEYBOARD` | also accept the keyboard in the menu (desktop) |
 | `SUXTY_RECORD` | write every change of player 1's pad to this file as `poll:keys:0` (hex BUTTONS, before the VRU list hides anything; poll = player 1's `GetKeys` count), the VRU's Z as `poll:keys:3`, and each VRU call as a `#` line |
 | `SUXTY_PLAY` | feed such a recording back as player 1's pad, poll by poll (no pad needed): a session recorded on a handheld replays headless on the desktop |
+| `SUXTY_VOICE_DIR` | where the voice data is (`en-us/` and `game-en.dict`); default `voice/` in the core's data directory or next to the executable |
+| `SUXTY_VOICE_FEED` | replace the microphone with `<dir>/<n>.raw` for the n-th utterance (16 kHz mono s16), for headless tests |
 | `SUXTY_GL` | `es` / `compat` / `plugin`: force the GL context profile |
 
 Tokens (comma or space separated) run one per tick (a presented game frame, or a menu frame while the menu is open): `waitN`, `menu`, `shot`, `quit` (like the menu's Quit), `kill`, `stat` (log frame counter and clock),
@@ -74,6 +76,9 @@ Not built by the Makefile; the build line is in each file's header.
 - `testinput/testinput.c`: a stock-like input plugin that logs everything SDL shows it (the hotkey filter must leave no activity in the log while the hotkey is held); `TESTINPUT_WRAP` wraps the stock input plugin and logs the N64 state it produces.
 - `testgfx/testgfx.c`: a tiny video plugin that draws a triangle and prints "TESTGFX: GL STATE CORRUPTED" if the menu ever disturbs the plugin's GL state.
 - `gen_font.py`: regenerates `src/font_data.c` from DejaVu Sans Mono Bold.
+- `gen_vru_voice.py`: regenerates the microphone mode's word data (`data/voice/game-en.dict`, `src/vru_phrases_en.c`): cmudict pronunciations where it has every word, the rest (Pokemon names, ...) pronounced from the game's VRU codes through a code -> phone table it learns from the others.
+- `gen_psx_rename.sh`: regenerates `src/voice/psx-rename.h` (the `psx_` prefix on PocketSphinx's globals) from a build of `ext/pocketsphinx`.
+- `test_voice.c` (`make test_voice`): runs `src/voice.c` over recorded utterances in order and prints what it heard; with an empty config directory it shows the first-utterances warm-up.
 - `gen_vru_words.py`: regenerates `src/vru_words_en.c` (the English VRU word labels) from gopher64's `vru.rs`; `vru_words_extra.txt` adds the words it lacks and `vru_groups_en.txt` (ours) sets the rows of the list: order, the ways to say one choice, categories.
 
 ## Wording rules

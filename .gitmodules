@@ -1,0 +1,3 @@
+[submodule "ext/pocketsphinx"]
+	path = ext/pocketsphinx
+	url = https://github.com/cmusphinx/pocketsphinx

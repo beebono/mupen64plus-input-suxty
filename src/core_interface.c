@@ -39,6 +39,7 @@ ptr_ConfigGetParamInt      ConfigGetParamInt = NULL;
 ptr_ConfigGetParamString   ConfigGetParamString = NULL;
 ptr_ConfigGetUserConfigPath     ConfigGetUserConfigPath = NULL;
 ptr_ConfigGetUserDataPath       ConfigGetUserDataPath = NULL;
+ptr_ConfigGetSharedDataFilepath ConfigGetSharedDataFilepath = NULL;
 
 m64p_dynlib_handle CoreHandle = NULL;
 
@@ -46,7 +47,7 @@ m64p_dynlib_handle CoreHandle = NULL;
 static const struct { const char *name; void **ptr; } l_CoreFuncs[] = {
     CORE_FUNC(CoreDoCommand), CORE_FUNC(CoreOverrideVidExt),
     CORE_FUNC(ConfigOpenSection), CORE_FUNC(ConfigGetParamInt), CORE_FUNC(ConfigGetParamString),
-    CORE_FUNC(ConfigGetUserConfigPath), CORE_FUNC(ConfigGetUserDataPath),
+    CORE_FUNC(ConfigGetUserConfigPath), CORE_FUNC(ConfigGetUserDataPath), CORE_FUNC(ConfigGetSharedDataFilepath),
 };
 #define NUM_CORE_FUNCS (sizeof(l_CoreFuncs) / sizeof(l_CoreFuncs[0]))
 

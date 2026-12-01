@@ -61,6 +61,15 @@ The config directory is the front-end's `--configdir` (default `~/.config/mupen6
 `${XDG_DATA_HOME}/mupen64plus/save`. When testing on ROCKNIX, `HOME=/storage`, so a private `--configdir` alone still saves states into ROCKNIX's own
 directory: set `XDG_DATA_HOME`, `XDG_CACHE_HOME` and `HOME` (or `Core[SaveStatePath]`) to a private directory too.
 suxty never writes `mupen64plus.cfg`, except for the explicit "Save as Video Default" and "Save as Audio Default" action (see [saves.md](saves.md)).
+`voice-cmn.txt` in suxty's config directory keeps the microphone's measured level for the VRU's speech recognition.
+
+## The VRU microphone (Hey You, Pikachu!)
+
+The speech recognition needs the `voice/` folder (the bundle's build writes it next to `mupen64plus-pow2`: `en-us/`, the
+acoustic model, and `game-en.dict`). Deploy it next to the binary or as `voice/` in the core's data directory (`--datadir`).
+Without it, or without a capture device, the VRU works with the pad list alone. SDL opens the default capture device
+(PipeWire / PulseAudio / ALSA) only for a VRU game; the launcher needs nothing else, but must not cut the microphone (some
+CFWs mute capture by default: check the mixer's capture switch and gain).
 
 ## Netplay
 

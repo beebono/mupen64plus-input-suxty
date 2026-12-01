@@ -38,5 +38,6 @@ extern ptr_ConfigGetParamInt      ConfigGetParamInt;
 extern ptr_ConfigGetParamString   ConfigGetParamString;
 extern ptr_ConfigGetUserConfigPath     ConfigGetUserConfigPath;
 extern ptr_ConfigGetUserDataPath       ConfigGetUserDataPath;
+extern ptr_ConfigGetSharedDataFilepath ConfigGetSharedDataFilepath;
 
 #endif /* #define CORE_INTERFACE_H */

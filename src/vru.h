@@ -25,6 +25,9 @@ typedef struct {
     int rank;                                    /* its line: the place of its row; 500 = on no line */
     int sub;                                     /* its place among a category's choices */
 } vru_word_label;
+typedef struct { const char *label, *phrase; } vru_phrase;     /* sorted by label; vru_phrases_en.c */
+extern const vru_phrase g_vru_phrases_en[];
+extern const int g_vru_phrases_en_count;
 extern const vru_word_label g_vru_words_en[];   /* sorted by hex; vru_words_en.c */
 extern const int g_vru_words_en_count;
 
@@ -32,6 +35,7 @@ int      vru_game(const char cart_id[2]);
 void     vru_start(int on);                      /* also opens SUXTY_RECORD / SUXTY_PLAY */
 void     vru_stop(void);
 int      vru_active(void);
+int      vru_voice_possible(void);                /* the Voice setting matters: a VRU game, a microphone, the model */
 uint32_t vru_play(int control, uint32_t keys);   /* SUXTY_PLAY: player 1's pad from a recording */
 uint32_t vru_keys(int control, uint32_t keys);   /* every GetKeys result passes here */
 int      vru_toast_visible(void);

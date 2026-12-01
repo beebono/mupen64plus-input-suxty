@@ -38,6 +38,11 @@ patched builds that CFWs ship, and needs only SDL2 (the one the front-end alread
   and situations and things (Greeting, Games, Food, Pokemon, ...) are rows of their own: Right opens a row's choices in
   a box beside it, Left closes it. The most useful words (Hey!, OK, No, Pikachu) come first. English words come with
   names (tools/vru_groups_en.txt sets the rows), Japanese ones in romaji with their spelling variants on one row.
+  With a microphone, Settings > Voice adds speech (English games): **Both** (default) moves the list to the word you
+  say while you hold Z, so release says it unless you moved the list yourself; **Mic** answers only what it heard
+  (or nothing, when no word fits clearly); **Pad** is the list alone. Recognition is PocketSphinx with a grammar of the
+  words the game listens for, pronounced from the game's own codes; it needs the `voice/` folder (6.4 MB) next to the
+  binary or in the core's data directory, and learns the microphone over the first few phrases.
 
 ## Using it
 

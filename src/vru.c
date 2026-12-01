@@ -18,6 +18,8 @@
  * words it accepts opens, the D-pad picks one and releasing Z says it. The game sees only Z meanwhile. The ways to say
  * one choice share a row, and choices may sit in a category row (English: tools/vru_groups_en.txt; Japanese: spellings
  * that normalise alike): Right opens a category's choices or a choice's other ways in a box beside it, Left closes it.
+ * With a microphone (voice.c) and the Voice setting on Mic or Both, the talk is also recognised: Mic answers what was
+ * heard, Both moves the list to it as it is heard (until the D-pad is used), so release answers it.
  * SUXTY_RECORD=<file> also lands here: every change of player 1's pad as "poll:keys:0" (hex BUTTONS, before the list
  * hides anything), of the VRU's Z as "poll:keys:3", and each VRU call as a '#' line. SUXTY_PLAY=<file> feeds such a
  * recording back as player 1's pad, poll by poll (the poll = player 1's GetKeys count). */
@@ -26,6 +28,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 #include <SDL.h>
 
@@ -34,7 +37,10 @@
 #include "m64p_plugin.h"
 #include "m64p_types.h"
 #include "main.h"
+#include "cfg.h"
+#include "toast.h"
 #include "ui.h"
+#include "voice.h"
 #include "vru.h"
 
 #define VRU_MAX_WORDS 256
@@ -76,6 +82,14 @@ static level    l_lv[LEVELS];
 static int      l_depth;                        /* the open level: 0 = the list */
 
 static int      l_open;
+
+typedef enum { VOICE_PAD, VOICE_MIC, VOICE_BOTH } voice_mode;
+static voice_mode l_vmode;                      /* this utterance's */
+static int      l_listening;                    /* the recogniser runs for this utterance */
+static int      l_user_moved, l_last_partial;
+static uint32_t l_tail_until;                   /* Z still "held" for the game: the last words reach the microphone late */
+#define TAIL_MS 300
+static int      l_lang;
 
 static uint32_t l_nav_prev, l_nav_next_ms;
 static int      l_released;                     /* polls since Z went up with the list open */
@@ -131,10 +145,19 @@ static void list_reset(void)
     l_open = 0;
 }
 
+static voice_mode voice_setting(void)
+{
+    const char *v = cfg_get_scoped("input", "voice", "both");
+    return strcasecmp(v, "pad") == 0 ? VOICE_PAD : strcasecmp(v, "mic") == 0 ? VOICE_MIC : VOICE_BOTH;
+}
+
 void vru_start(int on)
 {
     const char *path = SDL_getenv("SUXTY_RECORD");
     l_on = on;
+    l_lang = 0;
+    if (on && voice_setting() != VOICE_PAD)
+        voice_open();                                  /* the model loads in the background meanwhile */
     l_mic = 0;
     l_poll = 0;
     l_p1z = 0;
@@ -193,6 +216,8 @@ uint32_t vru_play(int control, uint32_t keys)
 
 void vru_stop(void)
 {
+    voice_close();
+    l_listening = 0;
     if (l_rec != NULL)
         fclose(l_rec);
     l_rec = NULL;
@@ -202,6 +227,11 @@ void vru_stop(void)
 int vru_active(void)
 {
     return l_on;
+}
+
+int vru_voice_possible(void)
+{
+    return l_on && l_lang == 0 && (voice_available() || voice_open() == 0);
 }
 
 /* ---- labels ---- */
@@ -446,6 +476,89 @@ static void push_level(void)
                 lv->item[lv->n++] = e;
 }
 
+static int find_item(const level *lv, int it)
+{
+    int r;
+    for (r = 0; r < lv->n; r++)
+        if (lv->item[r] == it)
+            return r;
+    return -1;
+}
+
+static void select_row(level *lv, int r)
+{
+    lv->sel = r;
+    if (lv->sel < lv->top)
+        lv->top = lv->sel;
+    if (lv->sel >= lv->top + ROWS)
+        lv->top = lv->sel - ROWS + 1;
+}
+
+/* opens the list down to entry e: its category, its choice, the way it is said */
+static void select_entry(int e)
+{
+    int c = l_ech[e], head = l_ch_head[c], r, k;
+    l_depth = 0;
+    if (l_cat[head][0] != 0)
+    {
+        for (k = 0; k < l_nch && strcmp(l_cat[l_ch_head[k]], l_cat[head]) != 0; k++)
+            ;
+        for (r = 0; r < l_lv[0].n && !(l_lv[0].item[r] >= ITEM_CAT && strcmp(l_cat[item_entry(l_lv[0].item[r])], l_cat[head]) == 0); r++)
+            ;
+        if (r == l_lv[0].n)
+            return;
+        select_row(&l_lv[0], r);
+        push_level();
+        if ((r = find_item(&l_lv[l_depth], ITEM_CHOICE + c)) < 0)
+            return;
+        select_row(&l_lv[l_depth], r);
+    }
+    else if ((r = find_item(&l_lv[0], ITEM_CHOICE + c)) >= 0)
+        select_row(&l_lv[0], r);
+    else
+        return;
+    if (e != head)
+    {
+        push_level();
+        if ((r = find_item(&l_lv[l_depth], e)) >= 0)
+            select_row(&l_lv[l_depth], r);
+    }
+}
+
+static int cmp_phrase(const void *key, const void *elem)
+{
+    return strcmp((const char *) key, ((const vru_phrase *) elem)->label);
+}
+
+/* the recogniser listens for the phrases of the loaded words (English only: the model is) */
+static void start_listening(void)
+{
+    static const char *phr[VRU_MAX_WORDS + 1];
+    static int ids[VRU_MAX_WORDS + 1];
+    int e, n = 0;
+    l_vmode = voice_setting();
+    l_listening = 0;
+    l_user_moved = 0;
+    l_last_partial = -1;
+    if (l_vmode == VOICE_PAD || l_lang != 0)
+        return;
+    voice_open();
+    if (!voice_available())
+        return;
+    for (e = 1; e < l_nentries; e++)
+    {
+        const vru_phrase *p = (const vru_phrase *) bsearch(l_label[e], g_vru_phrases_en, (size_t) g_vru_phrases_en_count,
+                                                           sizeof(g_vru_phrases_en[0]), cmp_phrase);
+        if (p != NULL)
+        {
+            phr[n] = p->phrase;
+            ids[n++] = e;
+        }
+    }
+    voice_begin(phr, ids, n);
+    l_listening = 1;
+}
+
 static void open_list(void)
 {
     l_open = 1;
@@ -454,6 +567,7 @@ static void open_list(void)
     l_nav_prev = NAV_UNSET;
     build_choices();
     build_top();
+    start_listening();
     if (l_rec != NULL)
     {
         int r;
@@ -506,6 +620,9 @@ static void navigate(uint32_t keys)
         return;
     else
         l_nav_next_ms = now + 90;
+    if (l_listening && l_vmode == VOICE_MIC)
+        return;
+    l_user_moved = 1;
     if (dir & (K_DUP | K_DDOWN))
         step(&l_lv[l_depth], (dir & K_DUP) ? -1 : 1);
     else if (dir & K_DRIGHT)
@@ -533,14 +650,39 @@ uint32_t vru_keys(int control, uint32_t keys)
         l_poll++;
         l_p1z = keys & K_Z;
         record(0, keys);
+        if (l_open && l_listening && !l_p1z)               /* keep talking TAIL_MS longer for the game and the recogniser */
+        {
+            uint32_t now = SDL_GetTicks();
+            if (l_tail_until == 0)
+                l_tail_until = now + TAIL_MS;
+            if ((int32_t) (l_tail_until - now) > 0)
+            {
+                l_p1z = K_Z;
+                keys |= K_Z;
+            }
+        }
+        else
+            l_tail_until = 0;
         if (l_on && !l_open && l_mic && l_p1z && l_nentries > 1)
             open_list();
         if (l_open)
         {
             navigate(keys);
+            if (l_listening && l_vmode == VOICE_BOTH && !l_user_moved)
+            {
+                int p = voice_partial();
+                if (p > 0 && p != l_last_partial)
+                {
+                    l_last_partial = p;
+                    select_entry(p);
+                }
+            }
             if (!l_p1z && ++l_released > 30)             /* Z is up and the game never asked */
             {
                 l_open = 0;
+                if (l_listening)
+                    voice_cancel();
+                l_listening = 0;
                 rec("list closed unanswered");
             }
             keys &= K_Z;
@@ -620,6 +762,18 @@ void vru_draw(int w, int h)
     g.pad = 3 * m.body;
     g.border = m.body;
     g.lh = FONT_GLYPH_H * g.scale;
+    if (l_listening && l_vmode == VOICE_MIC)            /* no list: just that it listens */
+    {
+        const char *t = "Listening...";
+        g.w = ugl_text_width(g.scale, t) + 4 * g.pad;
+        g.h = g.lh + 2 * g.pad;
+        g.x = w / 16;
+        g.y = h - h / 6 - g.h;
+        ugl_rect(g.x - g.border, g.y - g.border, g.w + 2 * g.border, g.h + 2 * g.border, UGL_RGBA(70, 130, 230, 255));
+        ugl_rect(g.x, g.y, g.w, g.h, UGL_RGBA(10, 14, 22, 230));
+        ugl_text(g.x + 2 * g.pad, g.y + g.pad, g.scale, UGL_RGBA(150, 190, 255, 255), t);
+        return;
+    }
     rows = l_lv[0].n < ROWS ? l_lv[0].n : ROWS;
     g.w = level_width(&g, &l_lv[0]);
     if (ugl_text_width(g.scale, hint) + 4 * g.pad > g.w)
@@ -660,6 +814,7 @@ EXPORT void CALL SendVRUWord(uint16_t length, uint16_t *word, uint8_t lang)
     memcpy(l_words[l_nwords], word, length * sizeof(uint16_t));
     l_wlen[l_nwords] = (uint8_t) length;
     word_hex(l_nwords, hex, sizeof(hex));
+    l_lang = lang;
     rec("word %d lang %u %s = %s", l_nwords, lang, hex, l_label[add_entry(l_nwords, lang)]);
     l_nwords++;
 }
@@ -675,7 +830,24 @@ EXPORT void CALL SetMicState(int state)
 EXPORT void CALL ReadVRUResults(uint16_t *error_flags, uint16_t *num_results, uint16_t *mic_level, uint16_t *voice_level,
                                 uint16_t *voice_length, uint16_t *matches)
 {
-    int i, e, word = chosen_word(&e);
+    int i, e, word;
+    if (l_open && l_listening)
+    {
+        int heard = voice_end();
+        rec("voice heard %d %s%s", heard, heard > 0 ? l_label[heard] : "(nothing clear)", l_user_moved ? " (list moved by hand)" : "");
+        if (l_vmode == VOICE_MIC)
+        {
+            l_depth = 0;
+            l_lv[0].sel = 0;
+            if (heard > 0)
+                select_entry(heard);
+            toast_show(heard > 0 ? TOAST_INFO : TOAST_ERROR, heard > 0 ? "\"%s\"" : "%s", heard > 0 ? l_label[heard] : "Not understood");
+        }
+        else if (heard > 0 && !l_user_moved)
+            select_entry(heard);
+    }
+    l_listening = 0;
+    word = chosen_word(&e);
     *error_flags = 0;
     *num_results = word >= 0 ? 1 : 0;
     *mic_level = 0x0BB8;

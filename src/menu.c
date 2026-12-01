@@ -29,6 +29,7 @@
 #include "cfg.h"
 #include "optif.h"
 #include "menu.h"
+#include "vru.h"
 #include "menu_int.h"
 #include "pad.h"
 #include "remap.h"
@@ -314,6 +315,8 @@ static const char *const l_ff_speed_names[] = { "150%", "200%", "300%", "400%", 
 static const int         l_ff_speed_vals[]  = { 150, 200, 300, 400, 500, 0 };
 static const choice_set  l_ff_speed = { l_ff_speed_names, l_ff_speed_vals, 6 };
 static const char *const l_ff_mode_names[] = { "Hold", "Toggle" };
+static const char *const l_voice_names[] = { "Pad", "Mic", "Both" };
+static const char *const l_voice_keys[]  = { "pad", "mic", "both" };
 static const char *const l_pak_names[] = { "None", "Memory", "Rumble" };
 static const char *const l_pak_keys[]  = { "none", "memory", "rumble" };
 
@@ -418,6 +421,9 @@ static void page_settings(void)
     int game = g_cfg.scope == CFG_SCOPE_GAME;
     int foir = g_foir.iface != NULL, altru = g_altru.iface != NULL, vol = !altru && audio_volume_now() >= 0;
     int nset = cfg_game_setting_count(), have_game = cfg_game_available();
+    int voice = vru_voice_possible();
+    const char *voice_key = cfg_get_scoped("input", "voice", "both");
+    int vmode = strcasecmp(voice_key, "pad") == 0 ? 0 : strcasecmp(voice_key, "mic") == 0 ? 1 : 2;
     int rows, id = 0, dim_id, apply_id;
     char title[32];
     static const char *const scopes[2] = { "All Games", "This Game" };
@@ -426,7 +432,7 @@ static void page_settings(void)
     if (l_set_msg[0] && ui_focus_get() != l_set_msg_focus)
         set_settings_msg("", 0);
     /* same rows in both scopes, so the cursor doesn't move when "Apply To" changes */
-    rows = 1 + foir + altru + 1 + vol + 5 + 2 + 1 + 1 + (nset > 0 ? 1 : 0) + 1;
+    rows = 1 + foir + altru + 1 + vol + 5 + voice + 2 + 1 + 1 + (nset > 0 ? 1 : 0) + 1;
     ui_panel_begin_scroll(menu_scoped_title(title, sizeof(title), "Settings"), rows, 1);
     if (ui_item("Controls", ">") == 1)
         push(PAGE_CONTROLS);
@@ -469,6 +475,13 @@ static void page_settings(void)
         cfg_set("input", "controller_pak", l_pak_keys[pak]);
     settings_row_end("input", "controller_pak");
     id += 5;
+    if (voice)
+    {
+        if (ui_choice("Voice", &vmode, l_voice_names, 3))
+            cfg_set("input", "voice", l_voice_keys[vmode]);
+        settings_row_end("input", "voice");
+        id++;
+    }
     dim_id = id;
     if (game)
     {

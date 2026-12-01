@@ -61,3 +61,15 @@ The config directory is the front-end's `--configdir` (default `~/.config/mupen6
 `${XDG_DATA_HOME}/mupen64plus/save`. When testing on ROCKNIX, `HOME=/storage`, so a private `--configdir` alone still saves states into ROCKNIX's own
 directory: set `XDG_DATA_HOME`, `XDG_CACHE_HOME` and `HOME` (or `Core[SaveStatePath]`) to a private directory too.
 suxty never writes `mupen64plus.cfg`, except for the explicit "Save as Video Default" and "Save as Audio Default" action (see [saves.md](saves.md)).
+
+## Netplay
+
+While the core runs a netplay session (the core fork's `M64CORE_NETPLAY_ACTIVE`), the players run in lockstep and nothing may change the emulation
+on one of them only:
+
+- `M64P_AUTOLOAD` is ignored (every player starts from power-on), and Quit / SIGUSR1 quit without writing the auto-save (the core would not write
+  it, and Quit would otherwise wait for it and stay in the game).
+- Save and load state, reset and fast-forward are refused with a toast.
+- The menu still opens, but the emulation stops on this player while it is up, so the others wait for its input; after 10 s they drop the
+  connection. A toast in the menu's status line says so.
+- foir refuses its live `FrameSkip` in that mode; the display options still apply.

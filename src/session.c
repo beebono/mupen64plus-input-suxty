@@ -168,6 +168,17 @@ static int emu_state(void)
     return v;
 }
 
+/* the core fork's M64CORE_NETPLAY_ACTIVE, spelled so older API headers still build (an older core refuses the query) */
+#define SUXTY_M64CORE_NETPLAY_ACTIVE ((m64p_core_param)(M64CORE_SCREENSHOT_CAPTURED + 1))
+
+/* netplay: the players run in lockstep; nothing may change the emulation on one of them only (states, reset, speed), and
+ * the core refuses those anyway */
+static int netplay_on(void)
+{
+    int v = 0;
+    return (*CoreDoCommand)(M64CMD_CORE_STATE_QUERY, SUXTY_M64CORE_NETPLAY_ACTIVE, &v) == M64ERR_SUCCESS && v;
+}
+
 static void emu_stop(void)
 {
     if (!l_stop_sent)
@@ -196,6 +207,11 @@ static void ff_set(int on)
     int v;
     if (on == l_ff_on)
         return;
+    if (on && netplay_on())
+    {
+        toast_show(TOAST_ERROR, "No fast-forward in netplay");
+        return;
+    }
     if (on)
     {
         l_ff_saved_factor = 100;
@@ -291,6 +307,11 @@ static int start_save(int slot, int quit_after)
     if (l_save.active)
     {
         toast_show(TOAST_ERROR, "Busy, try again");
+        return -1;
+    }
+    if (netplay_on())
+    {
+        toast_show(TOAST_ERROR, "No save states in netplay");
         return -1;
     }
     if (states_check_writable(why, sizeof(why)) != 0)
@@ -406,6 +427,11 @@ static int start_load(int slot)
 
     if (slot < 0 || slot >= STATES_NUM_SLOTS)        /* the auto slot is loaded by the launcher (--savestate), never here */
         return -1;
+    if (netplay_on())
+    {
+        toast_show(TOAST_ERROR, "No save states in netplay");
+        return -1;
+    }
     states_stat(slot, &si);
     if (!si.exists)
     {
@@ -444,7 +470,7 @@ static void begin_quit(void)
     }
     l_quitting = 1;
     ff_set(0);
-    if (g_cfg.autosave_on_quit && emu_state() == M64EMU_RUNNING)
+    if (g_cfg.autosave_on_quit && emu_state() == M64EMU_RUNNING && !netplay_on())    /* netplay: the core would not write it */
     {
         if (start_save(STATES_AUTO_SLOT, 1) == 0)
             return;
@@ -457,6 +483,14 @@ static void begin_quit(void)
 /* SIGUSR1: an explicit save-and-quit request, so it does not depend on autosave_on_quit */
 static void signal_save_quit(void)
 {
+    if (netplay_on())
+    {
+        DebugMessage(M64MSG_INFO, "SIGUSR1: netplay, no auto-save; quitting (frame %u)", l_frames);
+        l_quitting = 1;
+        l_sig_quit = 1;
+        emu_stop();
+        return;
+    }
     DebugMessage(M64MSG_INFO, "SIGUSR1: writing the auto-save, then quitting (frame %u, t=%u ms)", l_frames, (unsigned) SDL_GetTicks());
     l_quitting = 1;
     l_sig_quit = 1;
@@ -475,6 +509,11 @@ static void autoload_run(void)
     if (!l_autoload_want)
         return;
     l_autoload_want = 0;
+    if (netplay_on())
+    {
+        DebugMessage(M64MSG_INFO, "M64P_AUTOLOAD ignored: netplay starts every player from power-on");
+        return;
+    }
     if (!l_autoload_ok)
     {
         DebugMessage(M64MSG_INFO, "M64P_AUTOLOAD: no valid auto-save '%s'; starting fresh", l_autoload_path);
@@ -677,6 +716,8 @@ static int run_menu(void)
     optif_discover_all();                            /* loaded after we looked? (no-op once found) */
     rumble_hold(1);
     menu_open(cur_slot());
+    if (netplay_on())
+        toast_show(TOAST_INFO, "Netplay: the others wait; they drop out after 10 s");
     inputfilter_force(1);
     DebugMessage(M64MSG_VERBOSE, "menu opened at frame %u (%dx%d, frame capture %u ms)", l_frames, w, h, (unsigned) t_capture);
 
@@ -799,6 +840,10 @@ static int run_menu(void)
             (*CoreDoCommand)(M64CMD_RESUME, 0, NULL);
         paused_by_us = 0;
         begin_quit();
+    }
+    else if ((result == MENU_RESET || result == MENU_RESET_SOFT) && netplay_on())
+    {
+        toast_show(TOAST_ERROR, "No reset in netplay");
     }
     else if (result == MENU_RESET || result == MENU_RESET_SOFT)
     {

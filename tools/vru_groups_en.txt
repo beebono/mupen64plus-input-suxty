@@ -1,0 +1,61 @@
+# The VRU list of Hey You, Pikachu! (USA), top to bottom ("Nothing" is always first). Our own grouping, not the game's.
+#   a - b - c             one choice said several ways: a row named after the first the game is listening for; Right
+#                         shows the others.
+#   [Name] x | y - z | w  a category row (it says nothing); Right shows its choices, and a choice with variants opens
+#                         them in turn.
+# Only the words the game has loaded are shown; words on no line follow the listed rows, in the game's order.
+# tools/gen_vru_words.py reads this into src/vru_words_en.c.
+# essentials
+Hey! - Come Here - C'mere - Over Here - This Way - Look Over Here
+OK - Correct - That's Right - Sure - That's Fine - Fine
+No - Incorrect - Wrong - That's Wrong - Not That One
+Pikachu - Hey You Pikachu
+
+# orders
+Let's Play - We Can Play - You Can Play
+Let's Go - C'mon, Let's Go - C'mon, Let's Go! - Keep Going - We're Going Now - We're Off
+Bring It Here - Bring That Here - Give It to Me - Gimme That - Go Get It - Get It
+Eat It - Let's Eat - You Can Eat That
+Taste It - You Can Taste It - How's It Taste?
+Throw It - Toss It - Drop It
+How's It Smell?   # Directs Pikachu to smell the object they are holding
+How's It Sound?   # Same as above, but to play an instrument
+
+Put It Away - Put That Back
+Look Over There - It's Over There - There
+What's Wrong? - What's Up? - What Are You Doing? - How Come? - Why?
+Stop - Stop Now - Stop That - Stop There - Cut It Out - Knock It Off - Don't Do That
+Wake Up - Get Up
+
+# corrections
+Bad - Bad Pikachu
+Sorry - I'm Sorry
+Stop Playing - No Playing - I'm Not Playing - I Quit - Quit - I'm Done
+Listen to Me - Never Mind
+
+# chores
+Look Out - Watch Out
+Clean Up - Clean It Up - Clean That Up
+Dig - Dig It Out - Dig There
+
+# situations
+[Greeting] Hello | Good Morning
+[Sleeping] Good Night | Sleep Tight | See You in the Morning
+[Parting] Bye | Bye Bye | Good Bye | See You | See You Later | See You Tomorrow | Take Care | I'll Miss You | Stay with Me - Stay at My House
+[Questions] What Is It? - What Does It Do? - What's Up There? - Let's Check It Out | How Many? - How Many Are There? | Play What?
+[Actions] Dance | Swing - Swing Now - Now | Hang in There - Hang On | Thunderbolt - Thundershock - Thunder | Try It - Play It - Do Something
+[Games] Bingo | Miss | Call It | Don't Call It | That One - Let's Do That | Catch It - Tag You're It - It's Running Away | Quiz Time | Start
+[Fishing] Pull | Pull It | Pull Harder | Reel It In | Let It Go | Release It
+[Nice] Great Job | That Was Great | Terrific | Way to Go | Cool | That's Good | You're So Cute | I Love You | Thank You | I Understand - I Get It | I Choose You
+[Mean] Electric Rat | Stupid | I Hate You | Bad Pokemon | Go Away | Get Lost
+[Pika-Pi!] Pika-pika-pi | Pikapika | Pika | Pikka | Pi-ka | Pi-ka-ka | Pi-kakapi | Pi-pika-pi | Pi-pikachu | Pika-pikachu
+[Secret Words] Ambrella | Boing Boing | Open Sesame | Special Training | On to the Next Stage
+
+# things and places
+[Pokemon] Abra | Aerodactyl | Alakazam | Arbok | Arcanine | Articuno | Beedrill | Bellsprout | Blastoise | Bulbasaur | Butterfree | Caterpie | Chansey | Charizard | Charmander | Charmeleon | Clefable | Clefairy | Cloyster | Cubone | Dewgong | Diglett | Ditto | Dodrio | Doduo | Dragonair | Dragonite | Dratini | Drowzee | Dugtrio | Eevee | Ekans | Electabuzz | Electrode | Exeggcute | Exeggutor | Farfetch'd | Fearow | Flareon | Gastly | Gengar | Geodude | Gloom | Golbat | Goldeen | Golduck | Golem | Graveler | Grimer | Growlithe | Gyarados | Haunter | Hitmonchan | Hitmonlee | Horsea | Hypno | Ivysaur | Jigglypuff | Jolteon | Jynx | Kabuto | Kabutops | Kadabra | Kakuna | Kangaskhan | Kingler | Koffing | Krabby | Lapras | Lickitung | Machamp | Machoke | Machop | Magikarp | Magmar | Magnemite | Magneton | Mankey | Marowak | Meowth | Metapod | Mew | Mewtwo | Moltres | Mr. Mime | Muk | Nidoking | Nidoqueen | Nidoran (Female) | Nidoran (Male) | Nidorina | Nidorino | Ninetales | Oddish | Omanyte | Omastar | Onix | Paras | Parasect | Persian | Pidgeot | Pidgeotto | Pidgey | Pinsir | Poliwag | Poliwhirl | Poliwrath | Ponyta | Porygon | Primeape | Psyduck | Raichu | Rapidash | Raticate | Rattata | Rhydon | Rhyhorn | Sandshrew | Sandslash | Scyther | Seadra | Seaking | Seel | Shellder | Slowbro | Slowpoke | Snorlax | Spearow | Squirtle | Starmie | Staryu | Tangela | Tauros | Tentacool | Tentacruel | Togepi | Vaporeon | Venomoth | Venonat | Venusaur | Victreebel | Vileplume | Voltorb | Vulpix | Wartortle | Weedle | Weepinbell | Weezing | Wigglytuff | Zapdos | Zubat
+[Food] Apple | Baked Apple | Golden Apple | Green Apple | Banana | Cabbage | Carrot | Chestnut | Coconut | Corn | Cupcake | Fruit | Roasted Fruit | Smelly Fruit | Sticky Fruit | Mushroom | Hot Mushroom | Blue Shroom | Red Shroom | Dreamy Shroom | Hot Shroom | Jumbo Shroom | Sunny Shroom | Roasted Jumbo | Truffle Top | Nut | Beach Nut | Walnut | Cracked Walnut | Acorn | Toasted Acorn | Flying Acorn | Onion | Peach | Popcorn | Pumpkin | Raspberry | Strawberry | Turnip | Sweet Potato | Hot Sweet Potato | Chocolate Coin | Wild Herb | Snack
+[Cooking] Lunch | Ingredients | Recipe
+[Objects] Balloon | Beach Ball | Yellow Ball | Marble | Blue Marble | Red Marble | Yellow Marble | Coin | Copper Coin | Silver Coin | Gold Coin | Jewel | Ruby | Ruby Ring | Sapphire | Topaz | Bottle Cap Ring | Bird Feather | Banana Peel | Acorn Top | Cannon | Cardboard Box | Crate | Charcoal | Harmonica | Trumpet | Leaf Whistle | Megaphone | Light Bulb | Magnet | Notepad | Paper | Tissue | Pinata | Pirate Sword | Toy Sword | Poke Disc | Rock | Scissors | Spiky Shell | Spiny Shell | Treasure | Treasure Chest | Buried Treasure | TV | Watering Can | Watering Jug | Cattail | Bolt
+[Flowers] Flower | Flower Bud | Bluebell | Daisy | Dandelion | Lily | Petunia | Red Rose | Rose Bud | Skunk Blossom | Sunflower | Tulip
+[Directions] Go Left | Left | Farther Left | Go Right | Right | Farther Right | Turn Around | Spin Around | Straight Ahead | Back Up | Behind You | Wrong Way
+[Places] Go Tomorrow | Home - House | Cobalt | Cobalt Coast | Cobalt Fishing Hole | Cobalt Island | Coast | Ochre | Ochre Fishing Hole | Ochre Woods | Olivine | Olivine Fishing Hole | Olivine Lake | Springleaf | Springleaf Field | Viridian | Viridian Forest | Top of Jigglypuff

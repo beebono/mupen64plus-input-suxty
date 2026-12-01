@@ -43,6 +43,7 @@
 #include "states.h"
 #include "version.h"
 #include "video.h"
+#include "vru.h"
 
 #define PLUGIN_NAME     "Mupen64Plus Suxty Input Plugin (in-game menu)"
 #define INPUT_PLUGIN_API_VERSION 0x020100
@@ -186,7 +187,7 @@ EXPORT void CALL InitiateControllers(CONTROL_INFO ControlInfo)
     int i;
     m64p_rom_header header;
     m64p_rom_settings settings;
-    char name[21];
+    char name[21], cart[2] = { 0, 0 };
 
     if (!l_started || l_session_up)
         return;
@@ -198,11 +199,13 @@ EXPORT void CALL InitiateControllers(CONTROL_INFO ControlInfo)
     {
         memcpy(name, header.Name, 20);
         name[20] = 0;
+        memcpy(cart, &header.Cartridge_ID, 2);
         menu_set_game_name(name);
     }
     if ((*CoreDoCommand)(M64CMD_ROM_GET_SETTINGS, sizeof(settings), &settings) == M64ERR_SUCCESS)
         DebugMessage(M64MSG_VERBOSE, "ROM md5 %s  (%s)", settings.MD5, settings.goodname);
     states_init(name, settings.goodname, settings.MD5);
+    vru_start(vru_game(cart));
     cfg_load_game(settings.MD5);
 
     if (session_init() != 0)
@@ -229,6 +232,11 @@ EXPORT void CALL InitiateControllers(CONTROL_INFO ControlInfo)
         ControlInfo.Controls[i].Present = (i == 0 || remap_player_pad(i) >= 0) ? 1 : 0;
         ControlInfo.Controls[i].RawData = 0;
         ControlInfo.Controls[i].Type = CONT_TYPE_STANDARD;
+    }
+    if (vru_active())
+    {
+        ControlInfo.Controls[3].Present = 1;
+        ControlInfo.Controls[3].Type = CONT_TYPE_VRU;
     }
     l_controls = ControlInfo.Controls;
     pak_sync();
@@ -314,7 +322,7 @@ EXPORT void CALL GetKeys(int Control, BUTTONS *Keys)
                          (int) k.X_AXIS, (int) k.Y_AXIS);
         }
     }
-    Keys->Value = k.Value;
+    Keys->Value = vru_keys(Control, vru_play(Control, k.Value));
 }
 
 EXPORT int CALL RomOpen(void)
@@ -334,6 +342,7 @@ EXPORT void CALL RomClosed(void)
     memset(l_rumble, 0, sizeof(l_rumble));
     if (l_session_up)
         remap_finish();
+    vru_stop();
 }
 
 /* the core handles its own keyboard hotkeys */

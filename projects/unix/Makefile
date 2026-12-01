@@ -134,7 +134,9 @@ SOURCE = \
 	$(SRCDIR)/ui.c \
 	$(SRCDIR)/uinav.c \
 	$(SRCDIR)/uitext.c \
-	$(SRCDIR)/video.c
+	$(SRCDIR)/video.c \
+	$(SRCDIR)/vru.c \
+	$(SRCDIR)/vru_words_en.c
 
 OBJECTS := $(patsubst $(SRCDIR)/%.c, $(OBJDIR)/%.o, $(filter %.c, $(SOURCE)))
 $(shell $(MKDIR) $(OBJDIR))

@@ -51,6 +51,8 @@ Environment variables, read once when the game starts:
 | `SUXTY_DEBUG_OPEN_AFTER` | open the menu after N presented frames |
 | `SUXTY_VERBOSE` / `SUXTY_LOG_KEYS` | verbose log / log every change of `GetKeys()` |
 | `SUXTY_KEYBOARD` | also accept the keyboard in the menu (desktop) |
+| `SUXTY_RECORD` | write every change of player 1's pad to this file as `poll:keys:0` (hex BUTTONS, before the VRU list hides anything; poll = player 1's `GetKeys` count), the VRU's Z as `poll:keys:3`, and each VRU call as a `#` line |
+| `SUXTY_PLAY` | feed such a recording back as player 1's pad, poll by poll (no pad needed): a session recorded on a handheld replays headless on the desktop |
 | `SUXTY_GL` | `es` / `compat` / `plugin`: force the GL context profile |
 
 Tokens (comma or space separated) run one per tick (a presented game frame, or a menu frame while the menu is open): `waitN`, `menu`, `shot`, `quit` (like the menu's Quit), `kill`, `stat` (log frame counter and clock),
@@ -72,6 +74,7 @@ Not built by the Makefile; the build line is in each file's header.
 - `testinput/testinput.c`: a stock-like input plugin that logs everything SDL shows it (the hotkey filter must leave no activity in the log while the hotkey is held); `TESTINPUT_WRAP` wraps the stock input plugin and logs the N64 state it produces.
 - `testgfx/testgfx.c`: a tiny video plugin that draws a triangle and prints "TESTGFX: GL STATE CORRUPTED" if the menu ever disturbs the plugin's GL state.
 - `gen_font.py`: regenerates `src/font_data.c` from DejaVu Sans Mono Bold.
+- `gen_vru_words.py`: regenerates `src/vru_words_en.c` (the English VRU word labels) from gopher64's `vru.rs`; `vru_words_extra.txt` adds the words it lacks and `vru_groups_en.txt` (ours) sets the rows of the list: order, the ways to say one choice, categories.
 
 ## Wording rules
 

@@ -1,0 +1,4 @@
+# Hey You, Pikachu! (USA) words that gopher64's table lacks: <hex> <label>. Each decoded from its codes against the labelled words.
+0411014D000303C603FC03150024000303C6000303AB00C9000303BA018F0006038D0213  Hot Sweet Potato    # gopher64's "hot-sweet-potato" with the t of "sweet" said (03C6)
+0411014D000303C603FC03150024000303C6000303AE010B000303BA018F0006038D0213  Hot Sweet Potato    # the same, "po" with another vowel (03AE 010B)
+043801290348000303C000ED036C00A5033C0066000303D803FC000303C603FC000303BA018F00060366  On to the Next Stage    # decoded from the codes (on / to / the / next / stage); the Japanese boot list's last word is the same phrase

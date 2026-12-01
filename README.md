@@ -32,6 +32,12 @@ patched builds that CFWs ship, and needs only SDL2 (the one the front-end alread
   other foir options, live where foir allows it. With any other video plugin this page is not there.
 - **Audio Options**, when the audio plugin is `mupen64plus-audio-altru`: volume, fast-forward audio, sync, resampler,
   buffer size and the other altru options, live where altru allows it. With any other audio plugin this page is not there.
+- **Voice (VRU)** for Hey You, Pikachu!, Pikachuu Genki de Chuu and Densha de Go! 64: port 4 is the Voice Recognition
+  Unit. Hold Z to talk as on the real controller; when the game listens, a list of the words it accepts right now
+  opens, the D-pad picks one and releasing Z says it ("Nothing" says nothing). The ways to say one thing share a row,
+  and situations and things (Greeting, Games, Food, Pokemon, ...) are rows of their own: Right opens a row's choices in
+  a box beside it, Left closes it. The most useful words (Hey!, OK, No, Pikachu) come first. English words come with
+  names (tools/vru_groups_en.txt sets the rows), Japanese ones in romaji with their spelling variants on one row.
 
 ## Using it
 
@@ -101,6 +107,7 @@ tools/build-aarch64.sh <dir with the device's libSDL2-2.0.so.0>   # aarch64 cros
 
 ## License
 
-**GPLv2 or later**, matching the Mupen64Plus core; full text in `LICENSE`.
+suxty's own code is **GPLv2 or later**, matching the Mupen64Plus core (`LICENSE`). The English VRU word labels come from
+gopher64 under GPLv3, so the built plugin is under **GPLv3**; see [NOTICE.md](NOTICE.md).
 
 The menu font bitmaps in `src/font_data.c` are rasterised from DejaVu Sans Mono Bold (Bitstream Vera licence).

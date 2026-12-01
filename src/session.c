@@ -47,6 +47,7 @@
 #include "signals.h"
 #include "states.h"
 #include "toast.h"
+#include "vru.h"
 #include "video.h"
 
 static SDL_atomic_t  l_menu_open;
@@ -291,6 +292,7 @@ static void draw_overlay(int want_shot)
         return;
     ugl_begin_overlay(w, h);
     toast_draw(w, h);
+    vru_draw(w, h);
     if (want_shot)
         shot = ugl_readback(w, h);
     ugl_end();
@@ -945,7 +947,7 @@ int session_before_swap(void)
      * once it ends every frame is swapped again, so the newest one shows at the next vblank */
     if (l_ff_on && !want_shot && !video_present_due())
         return 1;
-    if (toast_visible())
+    if (toast_visible() || vru_toast_visible())
     {
         draw_overlay(want_shot);
         want_shot = 0;
